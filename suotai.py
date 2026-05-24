@@ -29,6 +29,7 @@ rule block
     A i-stem formation
         A1  i insertion (before plural I):
                 long V shortens
+                ie → e | uo → o | yö → ö
                 a → o (if first vowel is a/e/i), else ∅
                 E → ∅ | ä → ∅
                 i → e
@@ -89,12 +90,17 @@ def insert_i(stem: str) -> str:
 
     last = stem[-1]
 
-    if len(stem) >= 2 and stem[-2] == last:         # long V → short V before I
+    if len(stem) >= 2 and stem[-2] == last:
         result = stem[:-1] + "I"
         _log("A1", f"long {last+last!r} → {last!r} before plural -I", result)
         return result
+    
+    if len(stem) >= 2 and stem[-2:] in ("ie", "uo", "yö"):
+        result = stem[:-2] + last + "I"
+        _log("A1", f"diphthong {stem[-2:]} readjusted to {last!r} before plural -I", result)
+        return result
 
-    if last == "a":                                 # a → o before I (if first vowel is a/e/i), else ∅
+    if last == "a":
         fv = _first_vowel(stem)
         if fv in ("a", "e", "i"):
             result = stem[:-1] + "oI"
@@ -104,17 +110,17 @@ def insert_i(stem: str) -> str:
             _log("A1", f"a → ∅ before plural -I (first stem vowel is {fv!r})", result)
         return result
     
-    if last == "E":                                  # E → ∅ before I
+    if last == "E":
         result = stem[:-1] + "I"
         _log("A1", "alternating E → ∅ before plural -I", result)
         return result
 
-    if last == "ä":                                  # ä → ∅ before I
+    if last == "ä":
         result = stem[:-1] + "I"
         _log("A1", "ä → ∅ before plural -I", result)
         return result
 
-    if last == "i":                                  # i → e before I
+    if last == "i":
         result = stem[:-1] + "eI"
         _log("A1", "i → e before plural -I", result)
         return result
@@ -261,12 +267,15 @@ def nom_sg(n: Noun) -> str:
     return realise(result)
 
 def ptv_sg(n: Noun) -> str:
-    if n.Cstem or (n.Vstem[-1] in V and n.Vstem[-2] in V):
+    if n.Cstem:
         result = n.Cstem + "tA"
-        _log("PTV.SG", f"long vowel/Cstem → partitive -tA: Cstem {n.Cstem!r} + -tA", result)
+        _log("PTV.SG", f"Cstem {n.Cstem!r} + -tA", result)
+    elif n.Vstem[-1] in V and n.Vstem[-2] in V:
+        result = n.Vstem + "tA"
+        _log("PTV.SG", f"Vstem {n.Vstem!r} + -tA", result)
     else:
         result = n.Vstem + "A"
-        _log("PTV.SG", f"short vowel → partitive -A: Vstem {n.Vstem!r} + -A", result)
+        _log("PTV.SG", f"Vstem {n.Vstem!r} + -A", result)
     return realise(result)
 
 def ill_sg(n: Noun) -> str:
